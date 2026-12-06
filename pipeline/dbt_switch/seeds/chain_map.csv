@@ -1,0 +1,10 @@
+slug,chain_name,layout,date_format
+dis_chem,Dis-Chem,D,%Y-%m-%d
+sanga,Sanga,A,%Y-%m-%d
+spar,Spar,A,%Y-%m-%d
+pick_n_pay,Pick n Pay,C,%Y-%m-%d
+superb_hyper,Superb Hyper,B,%d/%m/%Y
+crazy_plastics,Crazy Plastics,D,%Y-%m-%d
+cosmetic_connection,Cosmetic Connection,C,%Y-%m-%d
+makro,Makro,B,%d/%m/%Y
+captain_liquor,Captain Liquor,A,%Y-%m-%d

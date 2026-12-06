@@ -1,0 +1,27 @@
+name: dbt_switch
+version: "0.1.0"
+config-version: 2
+profile: dbt_switch
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+target-path: "target"
+clean-targets: ["target"]
+
+models:
+  dbt_switch:
+    bronze:
+      +schema: bronze
+      +materialized: view
+    silver:
+      +schema: silver
+      +materialized: table
+    gold:
+      +schema: gold
+      +materialized: table
+
+seeds:
+  dbt_switch:
+    +schema: silver
