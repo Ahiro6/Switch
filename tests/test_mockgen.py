@@ -17,7 +17,7 @@ def small():
     cfg = C.Config(seed=7, start="2024-07-01", end="2025-06-30", stores_per_chain=8, n_respondents=2000)
     rng = np.random.default_rng(cfg.seed)
     stores = S.build_stores(cfg, rng)
-    sales, weather = S.simulate_sales(cfg, rng, stores)
+    sales, weather, promos = S.simulate_sales(cfg, rng, stores)
     resp, ratings, choices = V.simulate_survey(cfg, rng)
     return cfg, stores, sales, resp, ratings, choices
 

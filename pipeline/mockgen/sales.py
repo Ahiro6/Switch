@@ -50,7 +50,7 @@ _DOW = {  # Mon..Sun
 
 
 def simulate_sales(cfg: C.Config, rng: np.random.Generator, stores: pd.DataFrame):
-    """Return (sales, weather). `sales` includes a truth-only `promo` column."""
+    """Return (sales, weather, promos). `sales` includes a truth-only `promo` column."""
     days = pd.date_range(cfg.start, cfg.end, freq="D")
     T, S, F = len(days), len(stores), C.N_PRODUCTS
     dow, doy, dom, month = days.dayofweek.values, days.dayofyear.values, days.day.values, days.month.values
@@ -127,6 +127,19 @@ def simulate_sales(cfg: C.Config, rng: np.random.Generator, stores: pd.DataFrame
     p = promo[si, fi, ti]
     price = np.round(list_price * mult * (1 - C.PROMO_DISCOUNT * p), 2)
 
+    # promo calendar as retailers would supply it (only for open stores that range the product)
+    ps, pf, pt = np.nonzero(start & stocked[:, :, None] & opened[:, None, :])
+    promos = pd.DataFrame(
+        {
+            "chain": stores["chain"].values[ps],
+            "chain_store_id": stores["chain_store_id"].values[ps],
+            "sku": np.array([p["sku"] for p in C.PRODUCTS])[pf],
+            "promo_start": days[pt],
+            "promo_end": days[pt] + pd.Timedelta(days=13),
+            "discount_pct": int(C.PROMO_DISCOUNT * 100),
+        }
+    )
+
     sales = pd.DataFrame(
         {
             "date": days[ti],
@@ -145,4 +158,4 @@ def simulate_sales(cfg: C.Config, rng: np.random.Generator, stores: pd.DataFrame
             for t, d in enumerate(days)
         ]
     )
-    return sales, weather
+    return sales, weather, promos
