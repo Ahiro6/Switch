@@ -101,12 +101,15 @@ def write_sales(sales: pd.DataFrame, out: Path, cfg: C.Config, rng: np.random.Ge
     return counts
 
 
-def write_dims(stores: pd.DataFrame, weather: pd.DataFrame, out: Path) -> None:
+def write_dims(stores: pd.DataFrame, weather: pd.DataFrame, promos: pd.DataFrame, out: Path) -> None:
     ref = out / "reference"
     ref.mkdir(parents=True, exist_ok=True)
     stores.drop(columns=["scale", "store_type"]).to_csv(ref / "stores.csv", index=False)
     pd.DataFrame(C.PRODUCTS).rename(columns={"name": "product_name"}).to_csv(ref / "products.csv", index=False)
     weather.assign(date=weather["date"].dt.strftime("%Y-%m-%d")).to_csv(ref / "weather.csv", index=False)
+    promos.assign(
+        promo_start=promos["promo_start"].dt.strftime("%Y-%m-%d"), promo_end=promos["promo_end"].dt.strftime("%Y-%m-%d")
+    ).to_csv(ref / "promotions.csv", index=False)
 
 
 def _noisy_name(rng, name: str) -> str:
@@ -157,7 +160,7 @@ def write_survey(respondents, ratings, choices, out: Path, rng: np.random.Genera
 
 
 def write_truth(stores: pd.DataFrame, injected: dict, cfg: C.Config, path: Path) -> None:
-    """Ground truth for validating ML later. Lives OUTSIDE data/raw so ingestion never sees it."""
+    """Ground truth for validating ML later. Lives OUTSIDE the lake so ingestion never sees it."""
     path.parent.mkdir(parents=True, exist_ok=True)
     truth = dict(
         seed=cfg.seed,

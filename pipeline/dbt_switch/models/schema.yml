@@ -1,0 +1,155 @@
+version: 2
+models:
+- name: slv_sales
+  description: Clean, typed, de-duplicated sales (one row per store, product and day). Returns/outliers flagged, not dropped.
+  columns:
+  - name: store_key
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('slv_stores')
+          field: store_key
+  - name: sku
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('slv_products')
+          field: sku
+  - name: sale_date
+    data_tests:
+    - not_null
+  - name: units
+    data_tests:
+    - not_null
+  - name: chain
+    data_tests:
+    - accepted_values:
+        arguments:
+          values:
+          - Dis-Chem
+          - Sanga
+          - Spar
+          - Pick n Pay
+          - Superb Hyper
+          - Crazy Plastics
+          - Cosmetic Connection
+          - Makro
+          - Captain Liquor
+- name: slv_sales_rejects
+  columns:
+  - name: reject_reason
+    data_tests:
+    - not_null
+    - accepted_values:
+        arguments:
+          values:
+          - missing_store_id
+          - unparseable_date
+          - unparseable_units
+          - unknown_store
+          - unknown_sku
+          - duplicate
+- name: slv_survey_rejects
+  columns:
+  - name: reject_reason
+    data_tests:
+    - accepted_values:
+        arguments:
+          values:
+          - unmatched_product
+          - rating_out_of_range
+          - unknown_respondent
+          - chosen_not_shown
+- name: slv_respondents
+  columns:
+  - name: respondent_id
+    data_tests:
+    - unique
+    - not_null
+- name: dim_product
+  columns:
+  - name: product_id
+    data_tests:
+    - unique
+    - not_null
+  - name: sku
+    data_tests:
+    - unique
+    - not_null
+  - name: caffeine_mg
+    data_tests:
+    - not_null
+- name: dim_store
+  columns:
+  - name: store_key
+    data_tests:
+    - unique
+    - not_null
+- name: dim_date
+  columns:
+  - name: date
+    data_tests:
+    - unique
+    - not_null
+- name: dim_respondent
+  columns:
+  - name: respondent_id
+    data_tests:
+    - unique
+    - not_null
+- name: fct_sales_daily
+  columns:
+  - name: date
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('dim_date')
+          field: date
+  - name: store_key
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('dim_store')
+          field: store_key
+  - name: product_id
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('dim_product')
+          field: product_id
+- name: fct_survey_rating
+  columns:
+  - name: respondent_id
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_respondent')
+          field: respondent_id
+  - name: product_id
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_product')
+          field: product_id
+  - name: rating
+    data_tests:
+    - accepted_values:
+        arguments:
+          values:
+          - 1
+          - 2
+          - 3
+          - 4
+          - 5
+          quote: false
+- name: mart_product_leaderboard
+  columns:
+  - name: product_id
+    data_tests:
+    - unique
+    - not_null

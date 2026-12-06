@@ -1,4 +1,4 @@
-"""CLI: python -m pipeline.mockgen --seed 42 --out data/raw"""
+"""CLI: python -m pipeline.mockgen --seed 42 --out data/lake/raw"""
 
 from __future__ import annotations
 
@@ -16,12 +16,12 @@ from . import io, sales, survey
 def generate(cfg: C.Config, out: Path, truth_path: Path) -> dict:
     rng = np.random.default_rng(cfg.seed)
     stores = sales.build_stores(cfg, rng)
-    sales_df, weather = sales.simulate_sales(cfg, rng, stores)
+    sales_df, weather, promos = sales.simulate_sales(cfg, rng, stores)
     resp, ratings, choices = survey.simulate_survey(cfg, rng)
 
     if out.exists():
         shutil.rmtree(out)
-    io.write_dims(stores, weather, out)
+    io.write_dims(stores, weather, promos, out)
     sales_issues = io.write_sales(sales_df, out, cfg, rng)
     survey_issues = io.write_survey(resp, ratings, choices, out, rng)
     injected = {**sales_issues, **survey_issues}
@@ -43,7 +43,7 @@ def generate(cfg: C.Config, out: Path, truth_path: Path) -> dict:
 def main() -> None:
     ap = argparse.ArgumentParser(description="Generate mock Switch sales + survey data")
     ap.add_argument("--seed", type=int, default=42)
-    ap.add_argument("--out", type=Path, default=Path("data/raw"))
+    ap.add_argument("--out", type=Path, default=Path("data/lake/raw"))
     ap.add_argument("--truth", type=Path, default=Path("data/_truth/ground_truth.json"))
     ap.add_argument("--start", default="2024-07-01")
     ap.add_argument("--end", default="2026-11-30")

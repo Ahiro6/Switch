@@ -1,0 +1,20 @@
+# `local` reads/writes a lake directory; `s3` reads Bronze from MinIO/S3 buckets via httpfs.
+dbt_switch:
+  target: "{{ env_var('DBT_TARGET', 'local') }}"
+  outputs:
+    local:
+      type: duckdb
+      path: "{{ env_var('WAREHOUSE_PATH', 'data/warehouse.duckdb') }}"
+      threads: 4
+    s3:
+      type: duckdb
+      path: "{{ env_var('WAREHOUSE_PATH', 'data/warehouse.duckdb') }}"
+      threads: 4
+      extensions: [httpfs]
+      secrets:
+        - type: s3
+          key_id: "{{ env_var('S3_ACCESS_KEY', 'minioadmin') }}"
+          secret: "{{ env_var('S3_SECRET_KEY', 'minioadmin') }}"
+          endpoint: "{{ env_var('S3_ENDPOINT', 'localhost:9000') }}"
+          url_style: path
+          use_ssl: false

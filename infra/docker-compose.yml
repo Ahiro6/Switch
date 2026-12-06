@@ -21,7 +21,7 @@ services:
       timeout: 5s
       retries: 10
 
-  # One-shot: create the lakehouse buckets, then mirror data/raw into the raw bucket.
+  # One-shot: create the lakehouse buckets, then mirror data/lake/raw into the raw bucket.
   minio-init:
     image: minio/mc:latest
     depends_on:
@@ -31,7 +31,7 @@ services:
       MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}
       MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minioadmin}
     volumes:
-      - ../data/raw:/seed/raw:ro
+      - ../data/lake/raw:/seed/raw:ro
     entrypoint: >
       /bin/sh -c "
       mc alias set local http://minio:9000 $$MINIO_ROOT_USER $$MINIO_ROOT_PASSWORD &&

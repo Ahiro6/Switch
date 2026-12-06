@@ -1,0 +1,21 @@
+select
+    trim(product_id) as product_id,
+    trim(sku) as sku,
+    trim(product_name) as product_name,
+    lower(trim(regexp_replace(product_name, '\s+', ' ', 'g'))) as name_key,
+    trim("range") as "range",
+    try_cast(sweetness as double) as sweetness,
+    try_cast(sourness as double) as sourness,
+    try_cast(fruitiness as double) as fruitiness,
+    try_cast(candy_dessert as double) as candy_dessert,
+    try_cast(tea_coffee as double) as tea_coffee,
+    try_cast(botanical as double) as botanical,
+    try_cast(vitamin as integer) as vitamin,
+    try_cast(sugar_free as integer) as sugar_free,
+    try_cast(caffeine_mg as integer) as caffeine_mg,
+    try_cast(vitamin_c_mg as integer) as vitamin_c_mg,
+    try_cast(size_ml as integer) as size_ml,
+    try_cast(list_price as decimal(8, 2)) as list_price,
+    try_cast(launch_date as date) as launch_date,
+    try_cast(nullif(end_date, '') as date) as end_date
+from {{ ref('brz_products') }}

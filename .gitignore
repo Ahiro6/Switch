@@ -4,7 +4,13 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 .env
-data/raw/
-data/_truth/
+data/
 node_modules/
 mlruns/
+# dbt / dagster artefacts
+pipeline/dbt_switch/target/
+pipeline/dbt_switch/logs/
+pipeline/dbt_switch/dbt_packages/
+logs/
+.dagster/
+dagster_home/
