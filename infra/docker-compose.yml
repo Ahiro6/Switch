@@ -1,0 +1,61 @@
+# Phase 1 infra: object storage (MinIO, S3 API) + Postgres serving DB.
+# Dagster, FastAPI and the React app are added to this file in later phases.
+# NOTE: written but not yet run - validate with `docker compose -f infra/docker-compose.yml config`.
+name: switch-analytics
+
+services:
+  minio:
+    image: minio/minio:latest
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minioadmin}
+    ports:
+      - "9000:9000" # S3 API
+      - "9001:9001" # console
+    volumes:
+      - minio-data:/data
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # One-shot: create the lakehouse buckets, then mirror data/raw into the raw bucket.
+  minio-init:
+    image: minio/mc:latest
+    depends_on:
+      minio:
+        condition: service_healthy
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minioadmin}
+    volumes:
+      - ../data/raw:/seed/raw:ro
+    entrypoint: >
+      /bin/sh -c "
+      mc alias set local http://minio:9000 $$MINIO_ROOT_USER $$MINIO_ROOT_PASSWORD &&
+      mc mb --ignore-existing local/raw local/bronze local/silver local/gold local/ml &&
+      mc mirror --overwrite /seed/raw local/raw
+      "
+    profiles: ["init"]
+
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-switch}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-switch}
+      POSTGRES_DB: ${POSTGRES_DB:-switch_serving}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-switch}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  minio-data:
+  pg-data:
